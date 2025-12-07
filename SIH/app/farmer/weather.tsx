@@ -31,6 +31,7 @@ import {
 } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useStations } from "@/providers/stations-provider";
+import { useLanguage } from "@/providers/language-provider";
 import { fetchWeather, WeatherData } from "@/services/weather-service";
 import {
   fetchIndiaHeatmapData,
@@ -102,6 +103,7 @@ export default function WeatherScreen() {
   const insets = useSafeAreaInsets();
   const { userLocation, requestLocationPermission, isLoadingLocation } =
     useStations();
+  const { t } = useLanguage();
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -124,7 +126,7 @@ export default function WeatherScreen() {
       const data = await fetchWeather(lat, lon);
       setWeather(data);
     } catch (err) {
-      setError("Failed to fetch weather data");
+      setError(t("weather.failedToFetch"));
       console.error("Weather error:", err);
     } finally {
       setLoading(false);
@@ -150,7 +152,7 @@ export default function WeatherScreen() {
       <SafeAreaView style={styles.container}>
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color="#0ea5e9" />
-          <Text style={styles.loadingText}>Fetching weather data...</Text>
+          <Text style={styles.loadingText}>{t("weather.fetchingData")}</Text>
         </View>
       </SafeAreaView>
     );
@@ -162,13 +164,13 @@ export default function WeatherScreen() {
       <SafeAreaView style={styles.container}>
         <View style={styles.centerContainer}>
           <Text style={styles.errorText}>
-            Location access is needed for weather.
+            {t("weather.locationNeeded")}
           </Text>
           <TouchableOpacity
             onPress={requestLocationPermission}
             style={styles.retryButton}
           >
-            <Text style={styles.retryText}>Enable Location</Text>
+            <Text style={styles.retryText}>{t("weather.enableLocation")}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -188,7 +190,7 @@ export default function WeatherScreen() {
               loadWeather(userLocation.latitude, userLocation.longitude)
             }
           >
-            <Text style={styles.retryText}>Retry</Text>
+            <Text style={styles.retryText}>{t("common.retry")}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -202,7 +204,7 @@ export default function WeatherScreen() {
       <AiFab />
       <ScrollView style={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Header */}
-        <PageHeader title="Weather" subtitle={weather?.current.city || "Current Location"} />
+        <PageHeader title={t("weather.title")} subtitle={weather?.current.city || t("weather.currentLocation")} />
 
         {/* Main Weather Card */}
         <LinearGradient
@@ -226,14 +228,14 @@ export default function WeatherScreen() {
           <View style={styles.weatherDetailsGrid}>
             <View style={styles.detailItem}>
               <Wind size={20} color="rgba(255,255,255,0.8)" />
-              <Text style={styles.detailLabel}>Wind</Text>
+              <Text style={styles.detailLabel}>{t("weather.wind")}</Text>
               <Text style={styles.detailValue}>
                 {weather?.current.windSpeed || 0} km/h
               </Text>
             </View>
             <View style={styles.detailItem}>
               <Droplets size={20} color="rgba(255,255,255,0.8)" />
-              <Text style={styles.detailLabel}>Humidity</Text>
+              <Text style={styles.detailLabel}>{t("weather.humidity")}</Text>
               <Text style={styles.detailValue}>
                 {weather?.current.humidity || 0}%
               </Text>
@@ -243,7 +245,7 @@ export default function WeatherScreen() {
 
         {/* Compact upcoming forecast strip (Google Weather-style) */}
         <View style={styles.sectionContainer}>
-          <Text style={styles.sectionTitle}>Next Days</Text>
+          <Text style={styles.sectionTitle}>{t("weather.nextDays")}</Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -262,7 +264,7 @@ export default function WeatherScreen() {
 
         {/* 7-Day style Forecast list */}
         <View style={styles.sectionContainer}>
-          <Text style={styles.sectionTitle}>7-Day Forecast</Text>
+          <Text style={styles.sectionTitle}>{t("weather.forecast")}</Text>
           {weather?.forecast.slice(0, 5).map((item, index) => (
             <View key={index} style={styles.dailyItem}>
               <Text style={styles.dailyDay}>{item.date}</Text>
@@ -283,57 +285,57 @@ export default function WeatherScreen() {
           <View style={styles.detailCard}>
             <View style={styles.detailHeader}>
               <Eye size={20} color="#64748b" />
-              <Text style={styles.detailTitle}>Visibility</Text>
+              <Text style={styles.detailTitle}>{t("weather.visibility")}</Text>
             </View>
             <Text style={styles.detailValueNew}>
               {weather?.current.visibility || 10} km
             </Text>
-            <Text style={styles.detailSubtext}>Clear visibility</Text>
+            <Text style={styles.detailSubtext}>{t("weather.clearVisibility")}</Text>
           </View>
 
           <View style={styles.detailCard}>
             <View style={styles.detailHeader}>
               <Gauge size={20} color="#64748b" />
-              <Text style={styles.detailTitle}>Pressure</Text>
+              <Text style={styles.detailTitle}>{t("weather.pressure")}</Text>
             </View>
             <Text style={styles.detailValueNew}>
               {weather?.current.pressure || 1013} mb
             </Text>
-            <Text style={styles.detailSubtext}>Normal pressure</Text>
+            <Text style={styles.detailSubtext}>{t("weather.normalPressure")}</Text>
           </View>
 
           <View style={styles.detailCard}>
             <View style={styles.detailHeader}>
               <Thermometer size={20} color="#64748b" />
-              <Text style={styles.detailTitle}>Feels Like</Text>
+              <Text style={styles.detailTitle}>{t("weather.feelsLike")}</Text>
             </View>
             <Text style={styles.detailValueNew}>
               {weather?.current.feelsLike || weather?.current.temp}°
             </Text>
-            <Text style={styles.detailSubtext}>Similar to actual</Text>
+            <Text style={styles.detailSubtext}>{t("weather.similarToActual")}</Text>
           </View>
 
           <View style={styles.detailCard}>
             <View style={styles.detailHeader}>
               <Sun size={20} color="#64748b" />
-              <Text style={styles.detailTitle}>UV Index</Text>
+              <Text style={styles.detailTitle}>{t("weather.uvIndex")}</Text>
             </View>
             <Text style={styles.detailValueNew}>
               {weather?.current.uvIndex || 6}
             </Text>
-            <Text style={styles.detailSubtext}>Moderate</Text>
+            <Text style={styles.detailSubtext}>{t("weather.moderate")}</Text>
           </View>
         </View>
 
         {/* Sun & Moon Card */}
         <View style={styles.sunMoonCard}>
           <View style={styles.sunMoonHeader}>
-            <Text style={styles.sunMoonTitle}>Sun & Moon</Text>
+            <Text style={styles.sunMoonTitle}>{t("weather.sunMoon")}</Text>
           </View>
           <View style={styles.sunMoonContent}>
             <View style={styles.sunMoonItem}>
               <Sunrise size={24} color="#f59e0b" />
-              <Text style={styles.sunMoonLabel}>Sunrise</Text>
+              <Text style={styles.sunMoonLabel}>{t("weather.sunrise")}</Text>
               <Text style={styles.sunMoonTime}>
                 {weather?.current.sunrise
                   ? new Date(weather.current.sunrise * 1000).toLocaleTimeString(
@@ -345,7 +347,7 @@ export default function WeatherScreen() {
             </View>
             <View style={styles.sunMoonItem}>
               <Sunset size={24} color="#ef4444" />
-              <Text style={styles.sunMoonLabel}>Sunset</Text>
+              <Text style={styles.sunMoonLabel}>{t("weather.sunset")}</Text>
               <Text style={styles.sunMoonTime}>
                 {weather?.current.sunset
                   ? new Date(weather.current.sunset * 1000).toLocaleTimeString(
@@ -363,10 +365,10 @@ export default function WeatherScreen() {
           <View style={styles.mapHeader}>
             <View style={styles.mapTitleRow}>
               <Map size={24} color="#0f172a" />
-              <Text style={styles.mapTitle}>India Weather Heatmaps</Text>
+              <Text style={styles.mapTitle}>{t("weather.heatmaps")}</Text>
             </View>
             <Text style={styles.mapSubtitle}>
-              Real-time weather data across major Indian cities
+              {t("weather.heatmapsSubtitle")}
             </Text>
           </View>
 
@@ -379,26 +381,26 @@ export default function WeatherScreen() {
             {[
               {
                 id: "temperature",
-                label: "Temperature",
+                label: t("weather.temperature"),
                 icon: Thermometer,
                 color: "#ef4444",
               },
               {
                 id: "rainfall",
-                label: "Rainfall",
+                label: t("weather.rainfall"),
                 icon: CloudRain,
                 color: "#3b82f6",
               },
-              { id: "wind", label: "Wind", icon: Wind, color: "#64748b" },
+              { id: "wind", label: t("weather.windSpeed"), icon: Wind, color: "#64748b" },
               {
                 id: "humidity",
-                label: "Humidity",
+                label: t("weather.humidity"),
                 icon: Droplets,
                 color: "#0ea5e9",
               },
               {
                 id: "groundwater",
-                label: "Groundwater",
+                label: t("weather.groundwater"),
                 icon: Mountain,
                 color: "#84cc16",
               },
@@ -467,21 +469,21 @@ export default function WeatherScreen() {
 
           {/* Data Info */}
           <View style={styles.dataInfoContainer}>
-            <Text style={styles.dataInfoTitle}>About this data</Text>
+            <Text style={styles.dataInfoTitle}>{t("weather.aboutData")}</Text>
             <Text style={styles.dataInfoText}>
-              • Temperature: Current air temperature in °C
+              • {t("weather.tempDesc")}
             </Text>
             <Text style={styles.dataInfoText}>
-              • Rainfall: Recent precipitation in mm
+              • {t("weather.rainfallDesc")}
             </Text>
             <Text style={styles.dataInfoText}>
-              • Wind: Wind speed in km/h
+              • {t("weather.windDesc")}
             </Text>
             <Text style={styles.dataInfoText}>
-              • Humidity: Relative humidity in %
+              • {t("weather.humidityDesc")}
             </Text>
             <Text style={styles.dataInfoText}>
-              • Groundwater: Depth below surface in meters
+              • {t("weather.groundwaterDesc")}
             </Text>
           </View>
         </View>

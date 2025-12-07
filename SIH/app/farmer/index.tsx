@@ -1,6 +1,7 @@
 import { StationCard } from "@/components/station-card";
 import { StationMap } from "@/components/station-map";
 import { useStations } from "@/providers/stations-provider";
+import { useLanguage } from "@/providers/language-provider";
 import { router } from "expo-router";
 import { Droplet, Info, Layers, CloudRain, Thermometer, Leaf, ChevronDown, Radio, X } from "lucide-react-native";
 import { FarmerHeader, AiFab } from "@/components/FarmerHeader";
@@ -35,11 +36,12 @@ function MapScreenContent() {
     requestLocationPermission,
     estimatedLevel,
   } = useStations();
+  const { t } = useLanguage();
   const [activeLayer, setActiveLayer] = useState<MapLayer>("groundwater");
   const [isLayerMenuOpen, setIsLayerMenuOpen] = useState(false);
   const [isBottomSheetExpanded, setIsBottomSheetExpanded] = useState<boolean>(false);
   const [isFullPageMap, setIsFullPageMap] = useState<boolean>(false);
-  const [locationName, setLocationName] = useState<string>("Locating...");
+  const [locationName, setLocationName] = useState<string>(t("header.locating"));
   const insets = useSafeAreaInsets();
   const [weather, setWeather] = useState<WeatherData | null>(null);
 
@@ -201,9 +203,9 @@ function MapScreenContent() {
             >
               {/* Groundwater Card */}
               {renderSummaryCard(
-                "Groundwater",
+                t("home.groundwater"),
                 estimatedLevel ? `${estimatedLevel.toFixed(1)}m` : "--",
-                "Current Level",
+                t("home.currentLevel"),
                 <Droplet size={20} color="#fff" />,
                 "#0ea5e9",
                 ["#3b82f6", "#2563eb"]
@@ -211,9 +213,9 @@ function MapScreenContent() {
 
               {/* Weather Card */}
               {renderSummaryCard(
-                "Weather",
+                t("home.weather"),
                 weather ? `${weather.current.temp}°C` : "--",
-                weather ? `${weather.current.condition} • ${weather.current.humidity}% Hum` : "Loading...",
+                weather ? `${weather.current.condition} • ${weather.current.humidity}% ${t("weather.humidity")}` : t("common.loading"),
                 <CloudRain size={20} color="#ffffffff" />,
                 "#f59e0b",
                 ["#ce8e1eff", "#d97706"],
@@ -222,9 +224,9 @@ function MapScreenContent() {
 
               {/* Soil Health Card */}
               {renderSummaryCard(
-                "Soil Health",
+                t("home.soilHealth"),
                 "Good",
-                "Nitrogen: Optimal",
+                t("home.nitrogenOptimal"),
                 <Leaf size={20} color="#fff" />,
                 "#22c55e",
                 ["#22c55e", "#16a34a"],
@@ -240,10 +242,10 @@ function MapScreenContent() {
             activeOpacity={0.8}
           >
             <View style={styles.mapHeader}>
-              <Text style={styles.mapTitle}>Live Monitoring Map</Text>
+              <Text style={styles.mapTitle}>{t("home.liveMonitoringMap")}</Text>
               <View style={styles.liveIndicator}>
                 <View style={styles.pulsingDot} />
-                <Text style={styles.liveText}>Live Updates</Text>
+                <Text style={styles.liveText}>{t("home.liveUpdates")}</Text>
               </View>
             </View>
 
@@ -264,9 +266,9 @@ function MapScreenContent() {
                   <Radio size={16} color="#0ea5e9" />
                 </View>
                 <View>
-                  <Text style={styles.bottomSheetTitle}>Nearby Insights</Text>
+                  <Text style={styles.bottomSheetTitle}>{t("home.nearbyInsights")}</Text>
                   <Text style={styles.bottomSheetSubtitle}>
-                    {nearbyStations.length} stations • 50km radius
+                    {nearbyStations.length} {t("home.stations")} • 50km {t("home.radius")}
                   </Text>
                 </View>
               </View>

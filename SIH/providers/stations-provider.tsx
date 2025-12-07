@@ -460,9 +460,10 @@ interface StationsContextType {
   stationsError: string | null;
   getStationById: (id: string) => Station | undefined;
   getStationReadings: (
-    stationId: string,
-    timeframe: string
-  ) => Promise<{ timestamp: string; level: number; temperature?: number }[]>;
+    latitude: number,
+    longitude: number,
+    timeframe: "6m" | "1y" | "2y"
+  ) => Promise<DatabaseReading[]>;
   getAnalytics: () => { nearbyStations: Station[]; regionalData: any };
   requestLocationPermission: () => Promise<void>;
 }
@@ -1125,7 +1126,7 @@ export const StationsProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, [stations, nearbyStations]);
 
-  const contextValue = useMemo(
+  const contextValue: StationsContextType = useMemo(
     () => ({
       stations,
       alerts: dynamicAlerts,

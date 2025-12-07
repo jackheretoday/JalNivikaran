@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Image } from "react-native";
 import { useStations } from "@/providers/stations-provider";
 import { useAuth } from "@/providers/auth-provider";
+import { useLanguage } from "@/providers/language-provider";
 import { router } from "expo-router";
 import { Bell, RefreshCw, LogOut, MapPin, Bot } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,7 +11,8 @@ import * as Location from "expo-location";
 export function FarmerHeader() {
   const { userLocation, isLoadingLocation, requestLocationPermission, locationError } = useStations();
   const { user, logout } = useAuth();
-  const [locationName, setLocationName] = useState<string>("Locating...");
+  const { t } = useLanguage();
+  const [locationName, setLocationName] = useState<string>(t("header.locating"));
 
   useEffect(() => {
     if (userLocation) {
@@ -37,9 +39,9 @@ export function FarmerHeader() {
 
   const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour < 12) return "Good Morning";
-    if (hour < 18) return "Good Afternoon";
-    return "Good Evening";
+    if (hour < 12) return t("header.goodMorning");
+    if (hour < 18) return t("header.goodAfternoon");
+    return t("header.goodEvening");
   };
 
   const handleLogout = async () => {
@@ -53,14 +55,14 @@ export function FarmerHeader() {
         <View style={styles.greetingRow}>
           <View>
             <Text style={styles.greetingText}>{getGreeting()}</Text>
-            <Text style={styles.userNameText}>{user?.name || "Farmer"}</Text>
+            <Text style={styles.userNameText}>{user?.name || t("header.farmer")}</Text>
           </View>
         </View>
         <View style={styles.locationContainer}>
           {isLoadingLocation ? (
             <View style={styles.locationStatus}>
               <ActivityIndicator size="small" color="#0891b2" />
-              <Text style={styles.locationText}>Locating...</Text>
+              <Text style={styles.locationText}>{t("header.locating")}</Text>
             </View>
           ) : userLocation ? (
             <View style={styles.locationStatus}>
@@ -69,7 +71,7 @@ export function FarmerHeader() {
             </View>
           ) : (
             <TouchableOpacity onPress={requestLocationPermission} style={styles.locationStatus}>
-              <Text style={[styles.locationText, { color: "#dc2626" }]}>Enable Location</Text>
+              <Text style={[styles.locationText, { color: "#dc2626" }]}>{t("header.enableLocation")}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -99,6 +101,7 @@ export function FarmerHeader() {
 
 export function AiFab() {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   return (
     <View pointerEvents="box-none" style={styles.fabOverlay}>
       <TouchableOpacity
@@ -107,7 +110,7 @@ export function AiFab() {
         style={[styles.fabButton, { bottom: (insets.bottom || 0) + 72 }]}
       >
         <Bot size={24} color="#ffffff" />
-        <Text style={styles.fabLabel}>KrishiMitra</Text>
+        <Text style={styles.fabLabel}>{t("chatbot.krishiMitra")}</Text>
       </TouchableOpacity>
     </View>
   );

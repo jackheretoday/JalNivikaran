@@ -29,16 +29,18 @@ import {
   AIResponse,
 } from "@/services/aiAssistantService";
 import { FarmerHeader, AiFab } from "@/components/FarmerHeader";
+import { useLanguage } from "@/providers/language-provider";
 
 const { width } = Dimensions.get("window");
 
 export default function KrishiMitraScreen() {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const scrollViewRef = useRef<ScrollView>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
-      text: "नमस्ते! 🙏 I'm KrishiMitra, your AI Agricultural Assistant. Ask me anything about farming, crops, pests, irrigation, or soil health!",
+      text: t("chatbot.welcome"),
       sender: "assistant",
       timestamp: Date.now(),
     },
@@ -97,7 +99,7 @@ export default function KrishiMitraScreen() {
       console.error("Error sending message:", error);
       const errorMessage: ChatMessage = {
         id: `msg-${Date.now()}-error`,
-        text: "Sorry, I encountered an error. Please try again.",
+        text: t("chatbot.error"),
         sender: "assistant",
         timestamp: Date.now(),
       };
@@ -126,8 +128,8 @@ export default function KrishiMitraScreen() {
             <Leaf size={28} color="#fff" />
           </View>
           <View style={styles.headerText}>
-            <Text style={styles.headerTitle}>KrishiMitra</Text>
-            <Text style={styles.headerSubtitle}>Your AI Agricultural Guide</Text>
+            <Text style={styles.headerTitle}>{t("chatbot.krishiMitra")}</Text>
+            <Text style={styles.headerSubtitle}>{t("chatbot.aiGuide")}</Text>
           </View>
         </View>
       </LinearGradient>
@@ -179,7 +181,7 @@ export default function KrishiMitraScreen() {
           {loading && (
             <View style={styles.loadingContainer}>
               <ActivityIndicator size="large" color="#1A73E8" />
-              <Text style={styles.loadingText}>KrishiMitra is thinking...</Text>
+              <Text style={styles.loadingText}>{t("chatbot.thinking")}</Text>
             </View>
           )}
         </ScrollView>
@@ -210,7 +212,7 @@ export default function KrishiMitraScreen() {
           <View style={styles.inputWrapper}>
             <TextInput
               style={styles.input}
-              placeholder="Ask KrishiMitra anything..."
+              placeholder={t("chatbot.placeholder")}
               placeholderTextColor="#64748b"
               value={inputText}
               onChangeText={setInputText}

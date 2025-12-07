@@ -2,23 +2,27 @@ import { Tabs } from "expo-router";
 import { MapPin, ScanLine, Leaf, Settings, CloudSun } from "lucide-react-native";
 import React from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useLanguage } from "@/providers/language-provider";
+import { useThemeColors } from "@/hooks/useThemeColors";
 
 export default function FarmerLayout() {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
+  const colors = useThemeColors();
 
   return (
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: "#0ea5e9", // Sky blue
-        tabBarInactiveTintColor: "#64748b",
+        tabBarInactiveTintColor: colors.textSecondary,
         headerShown: false,
         tabBarHideOnKeyboard: true,
         tabBarStyle: {
-          backgroundColor: "#ffffff",
+          backgroundColor: colors.card,
           borderTopWidth: 1,
-          borderTopColor: "rgba(0,0,0,0.05)",
+          borderTopColor: colors.border,
           elevation: 10,
-          shadowColor: "#000",
+          shadowColor: colors.shadow,
           shadowOffset: { width: 0, height: -2 },
           shadowOpacity: 0.1,
           shadowRadius: 4,
@@ -41,35 +45,35 @@ export default function FarmerLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Home",
+          title: t("tabs.home"),
           tabBarIcon: ({ color, size }) => <MapPin size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="weather"
         options={{
-          title: "Weather",
+          title: t("tabs.weather"),
           tabBarIcon: ({ color, size }) => <CloudSun size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="soil-report"
         options={{
-          title: "Soil",
+          title: t("tabs.soil"),
           tabBarIcon: ({ color, size }) => <Leaf size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="disease-detection"
         options={{
-          title: "Scan Crop",
+          title: t("tabs.scanCrop"),
           tabBarIcon: ({ color, size }) => <ScanLine size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
-          title: "Settings",
+          title: t("tabs.settings"),
           tabBarIcon: ({ color, size }) => <Settings size={size} color={color} />,
         }}
       />

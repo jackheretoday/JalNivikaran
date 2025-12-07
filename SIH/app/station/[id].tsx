@@ -3,6 +3,7 @@ import { RechargeTab } from "@/components/recharge-tab";
 import { TrendsTab } from "@/components/trends-tab";
 import { WaterLevelChart } from "@/components/water-level-chart";
 import { useStations } from "@/providers/stations-provider";
+import { useLanguage } from "@/providers/language-provider";
 import { router, useLocalSearchParams } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 import React, { useState } from "react";
@@ -18,6 +19,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 function StationDetailContent() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getStationById } = useStations();
+  const { t, translatePlace } = useLanguage();
   const [selectedTab, setSelectedTab] = useState<
     "trends" | "recharge" | "metadata"
   >("trends");
@@ -30,7 +32,7 @@ function StationDetailContent() {
   if (!station) {
     return (
       <SafeAreaView style={styles.container}>
-        <Text>Station not found</Text>
+        <Text>{t("station.notFound")}</Text>
       </SafeAreaView>
     );
   }
@@ -47,17 +49,26 @@ function StationDetailContent() {
         return "#64748b";
     }
   };
+  
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case "normal": return t("station.status.normal");
+      case "warning": return t("station.status.warning");
+      case "critical": return t("station.status.critical");
+      default: return status.toUpperCase();
+    }
+  };
 
   const tabs = [
-    { key: "trends" as const, label: "Trends" },
-    { key: "recharge" as const, label: "Recharge" },
-    { key: "metadata" as const, label: "Metadata" },
+    { key: "trends" as const, label: t("station.trends") },
+    { key: "recharge" as const, label: t("station.recharge") },
+    { key: "metadata" as const, label: t("station.metadata") },
   ];
 
   const timeframeOptions = [
-    { key: "6m" as const, label: "6M" },
-    { key: "1y" as const, label: "1Y" },
-    { key: "2y" as const, label: "2Y" },
+    { key: "6m" as const, label: t("station.timeframe.6m") },
+    { key: "1y" as const, label: t("station.timeframe.1y") },
+    { key: "2y" as const, label: t("station.timeframe.2y") },
   ];
 
   return (
@@ -73,7 +84,13 @@ function StationDetailContent() {
         <View style={styles.headerInfo}>
           <Text style={styles.stationName}>{station.name}</Text>
           <Text style={styles.stationLocation}>
-            {station.district}, {station.state}
+            {(() => {
+              const translatedDistrict = translatePlace(station.district);
+              const translatedState = translatePlace(station.state);
+              return station.district && station.state 
+                ? `${translatedDistrict}, ${translatedState}`
+                : station.district || station.state || "";
+            })()}
           </Text>
         </View>
       </View>
@@ -82,7 +99,7 @@ function StationDetailContent() {
         {/* Water Level Chart */}
         <View style={styles.chartContainer}>
           <View style={styles.chartHeader}>
-            <Text style={styles.chartTitle}>Water Level</Text>
+            <Text style={styles.chartTitle}>{t("station.waterLevel")}</Text>
             <View style={styles.timeframeSelector}>
               {timeframeOptions.map((option) => (
                 <TouchableOpacity
@@ -113,15 +130,15 @@ function StationDetailContent() {
         {/* Key Metrics */}
         <View style={styles.metricsContainer}>
           <View style={styles.metricCard}>
-            <Text style={styles.metricLabel}>Latest Water Level</Text>
+            <Text style={styles.metricLabel}>{t("station.latestWaterLevel")}</Text>
             <Text style={styles.metricValue}>
               {station.currentLevel.toFixed(2)}m
             </Text>
-            <Text style={styles.metricSubtext}>below ground level</Text>
+            <Text style={styles.metricSubtext}>{t("station.belowGroundLevel")}</Text>
           </View>
 
           <View style={styles.metricCard}>
-            <Text style={styles.metricLabel}>Status</Text>
+            <Text style={styles.metricLabel}>{t("station.status")}</Text>
             <View
               style={[
                 styles.statusBadge,
@@ -129,7 +146,7 @@ function StationDetailContent() {
               ]}
             >
               <Text style={styles.statusBadgeText}>
-                {station.status.toUpperCase()}
+                {getStatusLabel(station.status).toUpperCase()}
               </Text>
             </View>
           </View>

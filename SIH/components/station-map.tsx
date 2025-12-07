@@ -1,4 +1,5 @@
 import { LocationData, Station } from "@/providers/stations-provider";
+import { useLanguage } from "@/providers/language-provider";
 import React, { useMemo, useRef } from "react";
 import { Dimensions, StyleSheet, View } from "react-native";
 import WebView, { WebViewMessageEvent } from "react-native-webview";
@@ -14,6 +15,7 @@ export function StationMap({ stations, userLocation, onStationPress, activeLayer
   const { height } = Dimensions.get("window");
   const webRef = useRef<WebView | null>(null);
   const accuWeatherKey = process.env.EXPO_PUBLIC_ACCUWEATHER_API_KEY || "";
+  const { translatePlace } = useLanguage();
 
   const html = useMemo(() => {
     const initialCenter = {
@@ -28,8 +30,8 @@ export function StationMap({ stations, userLocation, onStationPress, activeLayer
       stations: stations.map(s => ({
         id: s.id,
         name: s.name,
-        district: s.district,
-        state: s.state,
+        district: translatePlace(s.district),
+        state: translatePlace(s.state),
         lat: s.latitude,
         lng: s.longitude,
         currentLevel: s.currentLevel,

@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Stack } from "expo-router";
 import { Camera, Upload, AlertTriangle, CheckCircle, Zap, MapPin, ExternalLink, Leaf } from "lucide-react-native";
 import { FarmerHeader, AiFab } from "@/components/FarmerHeader";
+import { useLanguage } from "@/providers/language-provider";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
@@ -13,6 +14,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { analyzeImageHybrid, imageUriToBase64, fallbackColorAnalysis } from "@/app/services/geminiService";
 
 export default function DiseaseDetectionScreen() {
+  const { t } = useLanguage();
   const [result, setResult] = useState<null | any>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const { width, height } = useWindowDimensions();
@@ -38,10 +40,10 @@ export default function DiseaseDetectionScreen() {
 
   const getRiskLabel = (severity: string) => {
     const sev = (severity || "").toLowerCase();
-    if (sev === "severe" || sev === "high") return "🔴 High Risk";
-    if (sev === "moderate") return "🟠 Medium Risk";
-    if (sev === "mild" || sev === "low") return "🟢 Low Risk";
-    return "🟡 Moderate Risk";
+    if (sev === "severe" || sev === "high") return t("disease.highRisk");
+    if (sev === "moderate") return t("disease.mediumRisk");
+    if (sev === "mild" || sev === "low") return t("disease.lowRisk");
+    return t("disease.moderateRisk");
   };
 
   useEffect(() => {
@@ -75,19 +77,19 @@ export default function DiseaseDetectionScreen() {
       // Prefer sharing the image with the result if possible
       if (result.imageUri && (await Sharing.isAvailableAsync())) {
         await Sharing.shareAsync(result.imageUri, {
-          dialogTitle: "Share plant diagnosis",
+          dialogTitle: t("disease.shareDiagnosis"),
           mimeType: "image/jpeg",
         });
         // Some apps don't accept caption programmatically; show the text so user can copy if needed
-        Alert.alert("Shared image", "Image shared. If you also need the text, you can copy this:", [
+        Alert.alert(t("disease.sharedImage"), t("disease.imageShared"), [
           {
-            text: "Copy text",
+            text: t("disease.copyText"),
             onPress: () => {
               // Fallback: also open system share for text only
               Share.share({ message });
             },
           },
-          { text: "OK" },
+          { text: t("common.ok") },
         ]);
       } else {
         // Fallback to text-only share
@@ -103,23 +105,23 @@ export default function DiseaseDetectionScreen() {
     try {
       const { status } = await Notifications.requestPermissionsAsync();
       if (status !== "granted") {
-        Alert.alert("Permission required", "Enable notifications to set treatment reminders.");
+        Alert.alert(t("disease.permissionRequired"), t("disease.enableNotifications"));
         return;
       }
 
       await Notifications.scheduleNotificationAsync({
         content: {
-          title: "Treatment Reminder",
-          body: `Re-check and treat your plant for ${result.disease}.`,
+          title: t("disease.setReminder"),
+          body: `${t("disease.recommendedTreatment")}: ${result.disease}.`,
         },
         // 7 days from now (in seconds) – easier and TS-safe than passing Date
         trigger: { seconds: 7 * 24 * 60 * 60 } as any,
       });
 
-      Alert.alert("Reminder set", "We will remind you in 7 days to check this plant again.");
+      Alert.alert(t("disease.reminderSet"), t("disease.reminderMessage"));
     } catch (error) {
       console.error("Error setting reminder", error);
-      Alert.alert("Error", "Could not schedule reminder. Please try again.");
+      Alert.alert(t("common.error"), t("disease.reminderError"));
     }
   };
 
@@ -131,11 +133,11 @@ export default function DiseaseDetectionScreen() {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
         Alert.alert(
-          "Location Permission",
-          "We need location access to find remedies nearby. Please enable location in settings.",
+          t("disease.locationPermission"),
+          t("disease.locationNeeded"),
           [
-            { text: "Cancel", onPress: () => console.log("Location denied") },
-            { text: "Open Settings", onPress: () => Linking.openSettings() },
+            { text: t("common.cancel"), onPress: () => console.log("Location denied") },
+            { text: t("disease.openSettings"), onPress: () => Linking.openSettings() },
           ]
         );
         return;
@@ -164,33 +166,33 @@ export default function DiseaseDetectionScreen() {
       if (canOpen) {
         await Linking.openURL(mapsUrl);
         Alert.alert(
-          "🗺️ Finding Remedies",
-          `Searching for agricultural stores and pesticide shops near you.\n\nDiseases to treat: ${result.disease}\n\nLook for:\n• Fungicides (if fungal disease)\n• Pesticides\n• Organic treatments\n• Fertilizers`,
-          [{ text: "OK", onPress: () => console.log("Maps opened") }]
+          `🗺️ ${t("disease.findingRemediesTitle")}`,
+          `${t("disease.findingRemediesMessage")}\n\n${t("disease.diseasesToTreat")}: ${result.disease}\n\n${t("disease.lookFor")}:\n• ${t("disease.fungicides")}\n• ${t("disease.pesticides")}\n• ${t("disease.organicTreatments")}\n• ${t("disease.fertilizers")}`,
+          [{ text: t("common.ok"), onPress: () => console.log("Maps opened") }]
         );
       } else {
         // Fallback: Show alert with search suggestions
         Alert.alert(
-          "🛒 Where to Buy Remedies",
-          `Search for these near you:\n\n1. Agricultural Stores\n2. Pesticide Shops\n3. Farm Supply Centers\n4. Garden Centers\n\nFor: ${result.disease}\n\nLocation: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`,
+          `🛒 ${t("disease.whereToBuy")}`,
+          `${t("disease.searchNearby")}:\n\n1. ${t("disease.agriculturalStores")}\n2. ${t("disease.pesticideShops")}\n3. ${t("disease.farmSupplyCenters")}\n4. ${t("disease.gardenCenters")}\n\n${t("disease.for")}: ${result.disease}\n\n${t("station.location")}: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`,
           [
             {
-              text: "Search Online",
+              text: t("disease.searchOnline"),
               onPress: () => {
                 const searchUrl = `https://www.google.com/search?q=agricultural+store+near+me`;
                 Linking.openURL(searchUrl);
               },
             },
-            { text: "Cancel", onPress: () => console.log("Cancelled") },
+            { text: t("common.cancel"), onPress: () => console.log("Cancelled") },
           ]
         );
       }
     } catch (error) {
       console.error("❌ Error finding remedies:", error);
       Alert.alert(
-        "Error",
-        "Could not access location. Please enable location services and try again.",
-        [{ text: "OK" }]
+        t("common.error"),
+        t("disease.couldNotAccessLocation"),
+        [{ text: t("common.ok") }]
       );
     }
   };
@@ -260,7 +262,7 @@ export default function DiseaseDetectionScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { paddingBottom: insets.bottom }]}>
-      <Stack.Screen options={{ headerTitle: "Scan Crop", headerBackTitle: "Home" }} />
+      <Stack.Screen options={{ headerTitle: t("disease.title"), headerBackTitle: t("tabs.home") }} />
       <FarmerHeader />
       <AiFab />
       <View style={{ flex: 1 }}>
@@ -276,8 +278,8 @@ export default function DiseaseDetectionScreen() {
               <View style={styles.heroIconBg}>
                 <Leaf size={28} color="#3BC47E" />
               </View>
-              <Text style={styles.heroTitle}>AI Plant Doctor</Text>
-              <Text style={styles.heroSubtitle}>Advanced Disease Detection</Text>
+              <Text style={styles.heroTitle}>{t("station.aiPlantDoctor")}</Text>
+              <Text style={styles.heroSubtitle}>{t("station.advancedDetection")}</Text>
             </View>
           </View>
           <View style={{ flexDirection: isLandscape ? "row" : "column", gap: 16 }}>
@@ -290,8 +292,8 @@ export default function DiseaseDetectionScreen() {
                   <View style={styles.iconContainer}>
                     <Camera size={48} color="#1A73E8" />
                   </View>
-                  <Text style={styles.uploadTitle}>Capture or Upload</Text>
-                  <Text style={styles.uploadSubtitle}>Position the affected leaf clearly. Good lighting helps accuracy.</Text>
+                  <Text style={styles.uploadTitle}>{t("disease.scanCrop")}</Text>
+                  <Text style={styles.uploadSubtitle}>{t("disease.scanCrop")}</Text>
                 </>
               )}
 
@@ -310,18 +312,18 @@ export default function DiseaseDetectionScreen() {
                       <View style={[styles.gridCellH, styles.gridDividerH]} />
                     </View>
                   </View>
-                  <Text style={styles.overlayHint}>Place the affected area inside the frame</Text>
+                  <Text style={styles.overlayHint}>{t("station.placeAffectedArea")}</Text>
                 </View>
               )}
 
               <View style={styles.buttonRow}>
                 <TouchableOpacity style={styles.actionButton} onPress={handleScan} disabled={analyzing}>
                   <Camera size={20} color="#fff" />
-                  <Text style={styles.buttonText}>{analyzing ? "Analyzing..." : "Camera"}</Text>
+                  <Text style={styles.buttonText}>{analyzing ? t("disease.analyzing") : t("disease.takePhoto")}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={[styles.actionButton, styles.secondaryButton]} onPress={handleScan} disabled={analyzing}>
                   <Upload size={20} color="#1A73E8" />
-                  <Text style={[styles.buttonText, styles.secondaryButtonText]}>Gallery</Text>
+                  <Text style={[styles.buttonText, styles.secondaryButtonText]}>{t("disease.uploadPhoto")}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -329,11 +331,11 @@ export default function DiseaseDetectionScreen() {
             {/* Result Section */}
             {result && !analyzing && (
               <View style={[styles.resultContainer, isLandscape && { flex: 1 }]}> 
-                <Text style={styles.sectionTitle}>Analysis Report</Text>
+                <Text style={styles.sectionTitle}>{t("station.analysisReport")}</Text>
                 <View style={styles.resultCard}>
                   <View style={styles.resultHeader}>
                     <View style={styles.headerLeft}>
-                      <Text style={styles.label}>Detected Disease</Text>
+                      <Text style={styles.label}>{t("disease.disease")}</Text>
                       <TouchableOpacity onPress={() => setShowDiseaseInfo(true)} activeOpacity={0.7}>
                         <Text style={styles.diseaseName}>{result.disease}</Text>
                       </TouchableOpacity>
@@ -342,7 +344,7 @@ export default function DiseaseDetectionScreen() {
                     <View style={[styles.severityBadge, result.severity === 'High' ? styles.bgRed : styles.bgYellow]}>
                       <AlertTriangle size={14} color={result.severity === 'High' ? "#991b1b" : "#854d0e"} />
                       <Text style={[styles.severityText, result.severity === 'High' ? styles.textRed : styles.textYellow]}>
-                        {result.severity} Severity
+                        {result.severity} {t("disease.severity")}
                       </Text>
                     </View>
                   </View>
@@ -350,7 +352,7 @@ export default function DiseaseDetectionScreen() {
                   <View style={styles.divider} />
 
                   <View style={styles.section}>
-                    <Text style={styles.subTitle}>Possible Causes</Text>
+                    <Text style={styles.subTitle}>{t("disease.possibleCauses")}</Text>
                     {result.causes.map((cause: string, index: number) => (
                       <View key={index} style={styles.listItem}>
                         <View style={styles.bullet} />
@@ -362,7 +364,7 @@ export default function DiseaseDetectionScreen() {
                   <View style={styles.divider} />
 
                   <View style={styles.section}>
-                    <Text style={styles.subTitle}>Recommended Treatment</Text>
+                    <Text style={styles.subTitle}>{t("disease.recommendedTreatment")}</Text>
                     {result.remedies.map((remedy: string, index: number) => (
                       <View key={index} style={styles.listItem}>
                         <CheckCircle size={16} color="#16a34a" style={{ marginTop: 2 }} />
@@ -377,14 +379,14 @@ export default function DiseaseDetectionScreen() {
                       onPress={handleShareResult}
                       activeOpacity={0.7}
                     >
-                      <Text style={styles.smallActionText}>Share Result</Text>
+                      <Text style={styles.smallActionText}>{t("disease.shareResult")}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity 
                       style={[styles.smallActionButton, styles.reminderButton]}
                       onPress={handleSetReminder}
                       activeOpacity={0.7}
                     >
-                      <Text style={styles.smallActionText}>Set Reminder</Text>
+                      <Text style={styles.smallActionText}>{t("disease.setReminder")}</Text>
                     </TouchableOpacity>
                   </View>
 
@@ -394,7 +396,7 @@ export default function DiseaseDetectionScreen() {
                     activeOpacity={0.7}
                   >
                     <MapPin size={18} color="#fff" />
-                    <Text style={styles.buyButtonText}>Find Remedies Nearby</Text>
+                    <Text style={styles.buyButtonText}>{t("disease.findRemedies")}</Text>
                     <ExternalLink size={16} color="#fff" />
                   </TouchableOpacity>
                 </View>
@@ -414,20 +416,18 @@ export default function DiseaseDetectionScreen() {
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>{result?.disease}</Text>
             <Text style={styles.modalRisk}>{getRiskLabel(result?.severity)}</Text>
-            <Text style={styles.modalSectionTitle}>About this disease</Text>
+            <Text style={styles.modalSectionTitle}>{t("station.aboutDisease")}</Text>
             <Text style={styles.modalText}>
-              This disease can impact yield and overall plant health. Follow the possible causes and
-              recommended treatment carefully. For severe or spreading symptoms, consider consulting a
-              local agricultural expert.
+              {t("station.diseaseImpact")}
             </Text>
-            <Text style={styles.modalSectionTitle}>Current severity</Text>
-            <Text style={styles.modalText}>Severity reported as: {result?.severity}</Text>
+            <Text style={styles.modalSectionTitle}>{t("station.currentSeverity")}</Text>
+            <Text style={styles.modalText}>{t("station.severityReported")}: {result?.severity}</Text>
             <TouchableOpacity
               style={styles.modalCloseButton}
               onPress={() => setShowDiseaseInfo(false)}
               activeOpacity={0.7}
             >
-              <Text style={styles.modalCloseText}>Close</Text>
+              <Text style={styles.modalCloseText}>{t("station.close")}</Text>
             </TouchableOpacity>
           </View>
         </View>

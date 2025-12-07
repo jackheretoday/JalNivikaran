@@ -10,6 +10,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/providers/auth-provider";
+import { useLanguage, getLanguageName } from "@/providers/language-provider";
+import { useTheme } from "@/providers/theme-provider";
 import { router } from "expo-router";
 import {
   ChevronRight,
@@ -22,12 +24,18 @@ import {
   Moon,
 } from "lucide-react-native";
 import { FarmerHeader, AiFab } from "@/components/FarmerHeader";
+import { LanguageSelectionModal } from "@/components/LanguageSelectionModal";
+import { useThemeColors } from "@/hooks/useThemeColors";
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
+  const { language, t } = useLanguage();
+  const { theme, setTheme } = useTheme();
+  const colors = useThemeColors();
   const [notifications, setNotifications] = useState(true);
-  const [darkMode, setDarkMode] = useState(false);
+  const isDark = theme === "dark";
+  const [languageModalVisible, setLanguageModalVisible] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -46,27 +54,30 @@ export default function SettingsScreen() {
     subtitle?: string;
     onPress?: () => void;
     rightElement?: React.ReactNode;
-  }) => (
-    <TouchableOpacity
-      style={styles.settingItem}
-      onPress={onPress}
-      disabled={!onPress && !rightElement}
-    >
-      <View style={styles.settingLeft}>
-        <View style={styles.iconContainer}>
-          <Icon size={20} color="#1A73E8" />
+  }) => {
+    const colors = useThemeColors();
+    return (
+      <TouchableOpacity
+        style={styles.settingItem}
+        onPress={onPress}
+        disabled={!onPress && !rightElement}
+      >
+        <View style={styles.settingLeft}>
+          <View style={styles.iconContainer}>
+            <Icon size={20} color="#1A73E8" />
+          </View>
+          <View style={styles.settingText}>
+            <Text style={[styles.settingTitle, { color: colors.text }]}>{title}</Text>
+            {subtitle && <Text style={[styles.settingSubtitle, { color: colors.textSecondary }]}>{subtitle}</Text>}
+          </View>
         </View>
-        <View style={styles.settingText}>
-          <Text style={styles.settingTitle}>{title}</Text>
-          {subtitle && <Text style={styles.settingSubtitle}>{subtitle}</Text>}
-        </View>
-      </View>
-      {rightElement || (onPress && <ChevronRight size={20} color="#94a3b8" />)}
-    </TouchableOpacity>
-  );
+        {rightElement || (onPress && <ChevronRight size={20} color={colors.textSecondary} />)}
+      </TouchableOpacity>
+    );
+  };
 
   return (
-    <SafeAreaView style={[styles.container, { paddingBottom: insets.bottom }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background, paddingBottom: insets.bottom }]}>
       <FarmerHeader />
       <AiFab />
       <ScrollView
@@ -74,33 +85,33 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Profile Section */}
-        <View style={styles.profileSection}>
+        <View style={[styles.profileSection, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
           <View style={styles.profileAvatar}>
             <Text style={styles.profileInitial}>
               {(user?.name || "F").charAt(0).toUpperCase()}
             </Text>
           </View>
           <View style={styles.profileInfo}>
-            <Text style={styles.profileName}>{user?.name || "Farmer"}</Text>
-            <Text style={styles.profileEmail}>{user?.email || "farmer@example.com"}</Text>
+            <Text style={[styles.profileName, { color: colors.text }]}>{user?.name || "Farmer"}</Text>
+            <Text style={[styles.profileEmail, { color: colors.textSecondary }]}>{user?.email || "farmer@example.com"}</Text>
           </View>
         </View>
 
         {/* Account Settings */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Account</Text>
-          <View style={styles.sectionContent}>
+          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>{t("settings.account")}</Text>
+          <View style={[styles.sectionContent, { backgroundColor: colors.card, shadowColor: colors.shadow }]}>
             <SettingItem
               icon={User}
-              title="Edit Profile"
-              subtitle="Update your personal information"
+              title={t("settings.editProfile")}
+              subtitle={t("settings.editProfileSubtitle")}
               onPress={() => {}}
             />
-            <View style={styles.divider} />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <SettingItem
               icon={Lock}
-              title="Change Password"
-              subtitle="Update your password"
+              title={t("settings.changePassword")}
+              subtitle={t("settings.changePasswordSubtitle")}
               onPress={() => {}}
             />
           </View>
@@ -108,12 +119,12 @@ export default function SettingsScreen() {
 
         {/* Preferences */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Preferences</Text>
-          <View style={styles.sectionContent}>
+          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>{t("settings.preferences")}</Text>
+          <View style={[styles.sectionContent, { backgroundColor: colors.card, shadowColor: colors.shadow }]}>
             <SettingItem
               icon={Bell}
-              title="Notifications"
-              subtitle="Manage alert settings"
+              title={t("settings.notifications")}
+              subtitle={t("settings.notificationsSubtitle")}
               rightElement={
                 <Switch
                   value={notifications}
@@ -123,39 +134,38 @@ export default function SettingsScreen() {
                 />
               }
             />
-            <View style={styles.divider} />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <SettingItem
               icon={Moon}
-              title="Dark Mode"
-              subtitle="Coming soon"
+              title={t("settings.darkMode")}
+              subtitle={isDark ? t("settings.on") : t("settings.off")}
               rightElement={
                 <Switch
-                  value={darkMode}
-                  onValueChange={setDarkMode}
-                  disabled
-                  trackColor={{ false: "#e2e8f0", true: "#1A73E8" }}
-                  thumbColor={darkMode ? "#fff" : "#f1f5f9"}
+                  value={isDark}
+                  onValueChange={(val) => setTheme(val ? "dark" : "light")}
+                  trackColor={{ false: colors.border, true: "#1A73E8" }}
+                  thumbColor={isDark ? "#fff" : "#f1f5f9"}
                 />
               }
             />
-            <View style={styles.divider} />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <SettingItem
               icon={Globe}
-              title="Language"
-              subtitle="English"
-              onPress={() => {}}
+              title={t("settings.language")}
+              subtitle={getLanguageName(language)}
+              onPress={() => setLanguageModalVisible(true)}
             />
           </View>
         </View>
 
         {/* Support */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Support</Text>
-          <View style={styles.sectionContent}>
+          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>{t("settings.support")}</Text>
+          <View style={[styles.sectionContent, { backgroundColor: colors.card, shadowColor: colors.shadow }]}>
             <SettingItem
               icon={HelpCircle}
-              title="Help & Support"
-              subtitle="Get help with the app"
+              title={t("settings.helpSupport")}
+              subtitle={t("settings.helpSupportSubtitle")}
               onPress={() => {}}
             />
           </View>
@@ -167,13 +177,19 @@ export default function SettingsScreen() {
           onPress={handleLogout}
         >
           <LogOut size={20} color="#ef4444" />
-          <Text style={styles.logoutText}>Logout</Text>
+          <Text style={styles.logoutText}>{t("settings.logout")}</Text>
         </TouchableOpacity>
+
+        {/* Language Selection Modal */}
+        <LanguageSelectionModal
+          visible={languageModalVisible}
+          onClose={() => setLanguageModalVisible(false)}
+        />
 
         {/* Footer */}
         <View style={styles.footer}>
-          <Text style={styles.footerText}>Avishkar v1.0.0</Text>
-          <Text style={styles.footerSubtext}>© 2025 All rights reserved</Text>
+          <Text style={[styles.footerText, { color: colors.text }]}>Avishkar v1.0.0</Text>
+          <Text style={[styles.footerSubtext, { color: colors.textSecondary }]}>© 2025 All rights reserved</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -183,20 +199,17 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f8fafc",
   },
   scrollContent: {
     flex: 1,
     paddingBottom: 80,
   },
   profileSection: {
-    backgroundColor: "#ffffff",
     padding: 20,
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#e2e8f0",
   },
   profileAvatar: {
     width: 60,
@@ -223,12 +236,10 @@ const styles = StyleSheet.create({
   profileName: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#1e293b",
     marginBottom: 4,
   },
   profileEmail: {
     fontSize: 13,
-    color: "#64748b",
   },
   section: {
     marginBottom: 16,
@@ -236,18 +247,15 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#64748b",
     marginLeft: 20,
     marginBottom: 8,
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
   sectionContent: {
-    backgroundColor: "#ffffff",
     borderRadius: 16,
     marginHorizontal: 20,
     overflow: "hidden",
-    shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 8,
@@ -280,16 +288,13 @@ const styles = StyleSheet.create({
   settingTitle: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#1e293b",
     marginBottom: 2,
   },
   settingSubtitle: {
     fontSize: 12,
-    color: "#64748b",
   },
   divider: {
     height: 1,
-    backgroundColor: "#f1f5f9",
     marginHorizontal: 16,
   },
   logoutButton: {
@@ -317,11 +322,9 @@ const styles = StyleSheet.create({
   footerText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#1e293b",
     marginBottom: 4,
   },
   footerSubtext: {
     fontSize: 12,
-    color: "#94a3b8",
   },
 });

@@ -3,6 +3,7 @@ import {
   Station,
   useStations,
 } from "@/providers/stations-provider";
+import { useLanguage } from "@/providers/language-provider";
 import React, { useEffect, useState } from "react";
 import { Dimensions, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Line, Path, Text as SvgText } from "react-native-svg";
@@ -13,6 +14,7 @@ interface WaterLevelChartProps {
 }
 
 export function WaterLevelChart({ station, timeframe }: WaterLevelChartProps) {
+  const { t } = useLanguage();
   const { width } = Dimensions.get("window");
   const chartWidth = width - 120;
   const chartHeight = 180;
@@ -31,30 +33,30 @@ export function WaterLevelChart({ station, timeframe }: WaterLevelChartProps) {
           `Fetching readings for station ${station.name} at ${station.latitude}, ${station.longitude}`
         );
 
-        const data = await getStationReadings(
+        const data: DatabaseReading[] = await getStationReadings(
           station.latitude,
           station.longitude,
           timeframe
         );
         setReadings(data);
         console.log(
-          `Fetched ${data.length} readings for ${timeframe} timeframe`
+          `Fetched ${data.length} readings for present station`
         );
       } catch (err) {
         console.error("Error fetching readings:", err);
-        setError("Failed to load chart data");
+        setError(t("station.failedLoadChart"));
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchReadings();
-  }, [station.latitude, station.longitude, timeframe, getStationReadings]);
+  }, [station.latitude, station.longitude, timeframe, getStationReadings, t]);
 
   if (isLoading) {
     return (
       <View style={styles.emptyContainer}>
-        <Text style={styles.emptyText}>Loading chart data...</Text>
+        <Text style={styles.emptyText}>{t("station.loadingChart")}</Text>
       </View>
     );
   }
@@ -78,7 +80,7 @@ export function WaterLevelChart({ station, timeframe }: WaterLevelChartProps) {
     return (
       <View style={styles.emptyContainer}>
         <Text style={styles.emptyText}>
-          No data available for this timeframe
+          {t("station.noData")}
         </Text>
       </View>
     );
@@ -145,7 +147,7 @@ export function WaterLevelChart({ station, timeframe }: WaterLevelChartProps) {
     <View style={styles.container}>
       {/* Y-axis title */}
       <View style={styles.yAxisTitle}>
-        <Text style={styles.yAxisTitleText}>Water Level (m)</Text>
+        <Text style={styles.yAxisTitleText}>{t("station.waterLevelMeters")}</Text>
       </View>
 
       <Svg
@@ -272,18 +274,18 @@ export function WaterLevelChart({ station, timeframe }: WaterLevelChartProps) {
           fill="#64748b"
           textAnchor="middle"
         >
-          Reading Number (Latest → Oldest)
+          {t("station.readingNumber")}
         </SvgText>
       </Svg>
 
       <View style={styles.info}>
         <Text style={styles.infoText}>
-          Current: {station.currentLevel.toFixed(2)}m • Trend:{" "}
+          {t("station.current")}: {station.currentLevel.toFixed(2)}m • {t("station.trend")}:{" "}
           {data.length > 1
             ? data[data.length - 1].y > data[0].y
-              ? "Rising"
-              : "Falling"
-            : "Stable"}
+              ? t("station.rising")
+              : t("station.falling")
+            : t("station.stable")}
         </Text>
       </View>
     </View>

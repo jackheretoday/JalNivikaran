@@ -1,4 +1,5 @@
 import { Station } from "@/providers/stations-provider";
+import { useLanguage } from "@/providers/language-provider";
 import { Droplets } from "lucide-react-native";
 import React from "react";
 import { Dimensions, StyleSheet, Text, View } from "react-native";
@@ -9,6 +10,7 @@ interface RechargeTabProps {
 }
 
 export function RechargeTab({ station }: RechargeTabProps) {
+  const { t } = useLanguage();
   const { width } = Dimensions.get("window");
   const chartWidth = width - 120;
   const chartHeight = 120;
@@ -44,28 +46,28 @@ export function RechargeTab({ station }: RechargeTabProps) {
       <View style={styles.summaryCard}>
         <View style={styles.summaryHeader}>
           <Droplets size={24} color="#0891b2" />
-          <Text style={styles.summaryTitle}>Recharge Summary</Text>
+          <Text style={styles.summaryTitle}>{t("station.rechargeSummary")}</Text>
         </View>
         <View style={styles.summaryStats}>
           <View style={styles.summaryItem}>
-            <Text style={styles.summaryLabel}>Total (5 days)</Text>
+            <Text style={styles.summaryLabel}>{t("station.total5Days")}</Text>
             <Text style={styles.summaryValue}>
               {totalRecharge.toFixed(1)} mm
             </Text>
           </View>
           <View style={styles.summaryItem}>
-            <Text style={styles.summaryLabel}>Average</Text>
+            <Text style={styles.summaryLabel}>{t("station.average")}</Text>
             <Text style={styles.summaryValue}>{avgRecharge.toFixed(1)} mm</Text>
           </View>
           <View style={styles.summaryItem}>
-            <Text style={styles.summaryLabel}>Peak Day</Text>
+            <Text style={styles.summaryLabel}>{t("station.peakDay")}</Text>
             <Text style={styles.summaryValue}>{maxRecharge.toFixed(1)} mm</Text>
           </View>
         </View>
       </View>
 
       <View style={styles.chartCard}>
-        <Text style={styles.chartTitle}>Daily Recharge (mm)</Text>
+        <Text style={styles.chartTitle}>{t("station.dailyRecharge")}</Text>
         <Svg width={chartWidth} height={chartHeight + 40} style={styles.chart}>
           {station.rechargeData.map((item, index) => {
             const barWidth =
@@ -110,22 +112,22 @@ export function RechargeTab({ station }: RechargeTabProps) {
       </View>
 
       <View style={styles.methodCard}>
-        <Text style={styles.methodTitle}>Calculation Method</Text>
+        <Text style={styles.methodTitle}>{t("station.calculationMethod")}</Text>
         <Text style={styles.methodText}>
-          Recharge is calculated using the Water Table Fluctuation (WTF) method:
+          {t("station.wtfMethod")}
         </Text>
-        <Text style={styles.methodFormula}>R = Sy × ΔH</Text>
+        <Text style={styles.methodFormula}>{t("station.rechargeFormula")}</Text>
         <View style={styles.methodParams}>
-          <Text style={styles.methodParam}>R = Groundwater recharge (mm)</Text>
+          <Text style={styles.methodParam}>{t("station.rechargeR")}</Text>
           <Text style={styles.methodParam}>
-            Sy = Specific yield ({station.specificYield})
+            {t("station.rechargeSy")} ({station.specificYield})
           </Text>
-          <Text style={styles.methodParam}>ΔH = Water level rise (m)</Text>
+          <Text style={styles.methodParam}>{t("station.rechargeDeltaH")}</Text>
         </View>
 
         {waterLevelChanges.length > 0 && (
           <View style={styles.calculationDetails}>
-            <Text style={styles.calculationTitle}>Recent Calculations:</Text>
+            <Text style={styles.calculationTitle}>{t("station.recentCalculations")}</Text>
             {waterLevelChanges.slice(0, 3).map((change, index) => (
               <View key={index} style={styles.calculationRow}>
                 <Text style={styles.calculationText}>

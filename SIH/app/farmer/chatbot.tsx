@@ -3,9 +3,11 @@ import { View, Text, StyleSheet, TextInput, TouchableOpacity, FlatList, Keyboard
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { FarmerHeader, AiFab } from "@/components/FarmerHeader";
+import { useLanguage } from "@/providers/language-provider";
 import { Send, Bot, User } from "lucide-react-native";
 
 export default function ChatbotScreen() {
+  const { t } = useLanguage();
   const [messages, setMessages] = useState([
     { id: "1", text: "Namaste! I am your AI Farm Assistant. Ask me anything about crops, soil, or weather.", sender: "bot" },
   ]);
@@ -28,7 +30,7 @@ export default function ChatbotScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <FarmerHeader />
-      <PageHeader title="AI Assistant" subtitle="Ask in Hindi, Marathi, or English" />
+      <PageHeader title={t("chatbot.aiAssistant")} subtitle={t("chatbot.askInLanguages")} />
       <AiFab />
 
       <FlatList
@@ -60,7 +62,7 @@ export default function ChatbotScreen() {
         <View style={styles.inputContainer}>
           <TextInput
             style={styles.input}
-            placeholder="Ask a question..."
+            placeholder={t("chatbot.askQuestion")}
             value={inputText}
             onChangeText={setInputText}
           />

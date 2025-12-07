@@ -1,4 +1,5 @@
 import { Station } from "@/providers/stations-provider";
+import { useLanguage } from "@/providers/language-provider";
 import { Calendar, Database, MapPin, Ruler } from "lucide-react-native";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -8,6 +9,8 @@ interface MetadataTabProps {
 }
 
 export function MetadataTab({ station }: MetadataTabProps) {
+  const { t, translatePlace } = useLanguage();
+  
   const MetadataItem = ({ 
     icon, 
     label, 
@@ -31,84 +34,88 @@ export function MetadataTab({ station }: MetadataTabProps) {
   return (
     <View style={styles.container}>
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Station Information</Text>
+        <Text style={styles.sectionTitle}>{t("station.information")}</Text>
         <View style={styles.metadataGrid}>
           <MetadataItem
             icon={<MapPin size={20} color="#0891b2" />}
-            label="Location"
-            value={`${station.district}, ${station.state}`}
+            label={t("station.location")}
+            value={(() => {
+              const translatedDistrict = translatePlace(station.district);
+              const translatedState = translatePlace(station.state);
+              return station.district && station.state 
+                ? `${translatedDistrict}, ${translatedState}`
+                : station.district || station.state || "";
+            })()}
           />
           <MetadataItem
             icon={<Calendar size={20} color="#0891b2" />}
-            label="Installation Date"
+            label={t("station.installationDate")}
             value={new Date(station.installationDate).toLocaleDateString()}
           />
           <MetadataItem
             icon={<Ruler size={20} color="#0891b2" />}
-            label="Total Depth"
+            label={t("station.totalDepth")}
             value={`${station.depth.toFixed(1)} m`}
           />
           <MetadataItem
             icon={<Database size={20} color="#0891b2" />}
-            label="Station ID"
+            label={t("station.stationId")}
             value={station.id}
           />
         </View>
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Aquifer Properties</Text>
+        <Text style={styles.sectionTitle}>{t("station.aquiferProperties")}</Text>
         <View style={styles.metadataGrid}>
           <MetadataItem
             icon={<Database size={20} color="#059669" />}
-            label="Aquifer Type"
+            label={t("station.aquiferType")}
             value={station.aquiferType}
           />
           <MetadataItem
             icon={<Ruler size={20} color="#059669" />}
-            label="Specific Yield (Sy)"
+            label={t("station.specificYield")}
             value={station.specificYield.toString()}
           />
         </View>
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Coordinates</Text>
+        <Text style={styles.sectionTitle}>{t("station.coordinates")}</Text>
         <View style={styles.coordinatesCard}>
           <View style={styles.coordinateItem}>
-            <Text style={styles.coordinateLabel}>Latitude</Text>
+            <Text style={styles.coordinateLabel}>{t("station.latitude")}</Text>
             <Text style={styles.coordinateValue}>{station.latitude.toFixed(6)}°</Text>
           </View>
           <View style={styles.coordinateItem}>
-            <Text style={styles.coordinateLabel}>Longitude</Text>
+            <Text style={styles.coordinateLabel}>{t("station.longitude")}</Text>
             <Text style={styles.coordinateValue}>{station.longitude.toFixed(6)}°</Text>
           </View>
         </View>
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Technical Specifications</Text>
+        <Text style={styles.sectionTitle}>{t("station.technicalSpecs")}</Text>
         <View style={styles.specsCard}>
           <Text style={styles.specsText}>
-            This DWLR (Data Water Level Recorder) station is equipped with pressure transducer sensors 
-            for continuous water level monitoring. Data is transmitted via GSM/GPRS network to the 
-            central monitoring system.
+            {t("station.technicalDesc")}
           </Text>
           <View style={styles.specsGrid}>
             <View style={styles.specItem}>
-              <Text style={styles.specLabel}>Measurement Range</Text>
+              <Text style={styles.specLabel}>{t("station.measurementRange")}</Text>
               <Text style={styles.specValue}>0-50 m</Text>
             </View>
             <View style={styles.specItem}>
-              <Text style={styles.specLabel}>Accuracy</Text>
+              <Text style={styles.specLabel}>{t("station.accuracy")}</Text>
               <Text style={styles.specValue}>±0.1%</Text>
             </View>
             <View style={styles.specItem}>
-              <Text style={styles.specLabel}>Resolution</Text>
+              <Text style={styles.specLabel}>{t("station.resolution")}</Text>
               <Text style={styles.specValue}>1 mm</Text>
             </View>
             <View style={styles.specItem}>
-              <Text style={styles.specLabel}>Data Interval</Text>
+              <Text style={styles.specLabel}>{t("station.dataInterval")}</Text>
               <Text style={styles.specValue}>1 hour</Text>
             </View>
           </View>

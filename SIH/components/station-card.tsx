@@ -1,4 +1,5 @@
 import { Station } from "@/providers/stations-provider";
+import { useLanguage } from "@/providers/language-provider";
 import { MapPin, TrendingDown, TrendingUp } from "lucide-react-native";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -9,12 +10,23 @@ interface StationCardProps {
 }
 
 export function StationCard({ station, onPress }: StationCardProps) {
+  const { t, translatePlace } = useLanguage();
+  
   const getStatusColor = (status: string) => {
     switch (status) {
       case "normal": return "#059669";
       case "warning": return "#ea580c";
       case "critical": return "#dc2626";
       default: return "#64748b";
+    }
+  };
+  
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case "normal": return t("station.status.normal");
+      case "warning": return t("station.status.warning");
+      case "critical": return t("station.status.critical");
+      default: return status.toUpperCase();
     }
   };
 
@@ -30,13 +42,19 @@ export function StationCard({ station, onPress }: StationCardProps) {
     );
   };
 
+  const translatedDistrict = translatePlace(station.district);
+  const translatedState = translatePlace(station.state);
+  const locationText = station.district && station.state 
+    ? `${translatedDistrict}, ${translatedState}`
+    : station.district || station.state || "";
+
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
       <View style={styles.header}>
         <View style={styles.stationInfo}>
           <Text style={styles.stationName}>{station.name}</Text>
           <View style={styles.locationRow}>
-            <Text style={styles.stationLocation}>{station.district}, {station.state}</Text>
+            <Text style={styles.stationLocation}>{locationText}</Text>
             {station.distance !== undefined && (
               <View style={styles.distanceContainer}>
                 <MapPin size={10} color="#64748b" />
@@ -50,13 +68,13 @@ export function StationCard({ station, onPress }: StationCardProps) {
           </View>
         </View>
         <View style={[styles.statusBadge, { backgroundColor: getStatusColor(station.status) }]}>
-          <Text style={styles.statusText}>{station.status.toUpperCase()}</Text>
+          <Text style={styles.statusText}>{getStatusLabel(station.status).toUpperCase()}</Text>
         </View>
       </View>
 
       <View style={styles.metrics}>
         <View style={styles.metricItem}>
-          <Text style={styles.metricLabel}>Water Level</Text>
+          <Text style={styles.metricLabel}>{t("station.waterLevel")}</Text>
           <View style={styles.metricValue}>
             <Text style={styles.metricNumber}>{station.currentLevel.toFixed(1)}m</Text>
             {getTrendIcon()}
@@ -64,7 +82,7 @@ export function StationCard({ station, onPress }: StationCardProps) {
         </View>
 
         <View style={styles.metricItem}>
-          <Text style={styles.metricLabel}>Availability</Text>
+          <Text style={styles.metricLabel}>{t("station.availability")}</Text>
           <Text style={[styles.metricNumber, { color: getStatusColor(station.status) }]}>
             {(station.availabilityIndex * 100).toFixed(0)}%
           </Text>
@@ -73,7 +91,7 @@ export function StationCard({ station, onPress }: StationCardProps) {
 
       <View style={styles.footer}>
         <Text style={styles.lastUpdated}>
-          Updated {new Date(station.lastUpdated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+          {t("station.updated")} {new Date(station.lastUpdated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
         </Text>
       </View>
     </TouchableOpacity>
